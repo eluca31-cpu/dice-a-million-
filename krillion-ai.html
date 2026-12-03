@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Krillion AI — Deep Sea Quiz</title>
+<style>
+:root{--cyan:#5cf3f0;--blue:#0a4f79;--deep:#031629;--glass:#0b2945cc}
+*{box-sizing:border-box}body{margin:0;font-family:Inter,system-ui,Arial;color:#effcff;background:#031629;overflow-x:hidden}
+#ocean{position:fixed;inset:0;z-index:-2;background:radial-gradient(ellipse at 50% 110%,#087c9b 0,#06466e 35%,#031629 78%);transition:filter 2s,transform 5s}
+#ocean:before,#ocean:after{content:"";position:absolute;inset:-20%;background-image:radial-gradient(circle,#bafcff 1px,transparent 2px);background-size:75px 90px;opacity:.28;animation:float 18s linear infinite}
+#ocean:after{background-size:130px 140px;animation-duration:27s;opacity:.18}
+@keyframes float{to{transform:translateY(-180px)}}
+.bubble{position:fixed;bottom:-50px;border:1px solid #a9faff88;border-radius:50%;pointer-events:none;animation:rise 7s linear infinite}
+@keyframes rise{to{transform:translateY(-115vh) translateX(35px);opacity:0}}
+header{display:flex;justify-content:space-between;align-items:center;padding:18px clamp(16px,4vw,54px);gap:12px}
+.logo{font-size:clamp(22px,4vw,32px);font-weight:1000;letter-spacing:2px;color:var(--cyan);text-shadow:0 0 25px #28ddec66}
+.pill{background:#0c3553;border:1px solid #4bd8e477;border-radius:99px;padding:9px 15px;font-weight:750}
+main{width:min(960px,92vw);margin:28px auto 80px}
+.panel{background:linear-gradient(145deg,#0c3454eF,#061d35ee);border:1px solid #60eaff55;border-radius:25px;padding:clamp(20px,4vw,38px);box-shadow:0 25px 80px #0007,inset 0 1px #ffffff18;backdrop-filter:blur(12px)}
+.center{text-align:center}.eyebrow{color:#7deef0;font-weight:800;letter-spacing:3px;font-size:12px}
+h1{font-size:clamp(38px,8vw,70px);line-height:.98;margin:12px 0;text-shadow:0 5px 30px #23d9f655}
+h2{margin:8px 0 18px;font-size:clamp(24px,5vw,38px)}p{color:#c1dce9;line-height:1.6}
+button{font:inherit;font-weight:800;border:0;border-radius:14px;padding:14px 20px;cursor:pointer;transition:.18s}
+button:hover{transform:translateY(-2px);filter:brightness(1.12)}button:active{transform:scale(.98)}
+.primary{background:linear-gradient(100deg,#63f4e4,#42bde9);color:#04233b;box-shadow:0 8px 25px #36d7d555}
+.secondary{background:#16486a;color:#eafcff;border:1px solid #61dce866}
+#game{display:none}.topline{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:18px}
+.progress{height:9px;background:#06182a;border-radius:99px;overflow:hidden;margin:14px 0 25px}.progress span{display:block;height:100%;background:linear-gradient(90deg,#50f2d8,#4eb9ff);width:0;transition:width .5s}
+.question{font-size:clamp(23px,4vw,34px);font-weight:850;margin:20px 0 25px}
+.answerRow{display:flex;gap:10px}.answerRow input{flex:1;min-width:0;background:#041a2d;border:1px solid #4ccfe477;border-radius:13px;padding:15px;color:white;font-size:17px;outline:none}.answerRow input:focus{border-color:var(--cyan);box-shadow:0 0 0 3px #5cf3f022}
+.feedback{min-height:55px;margin-top:17px;font-weight:750;font-size:17px}.good{color:#70f5c4}.bad{color:#ffb4a9}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:12px;margin:24px 0}.stat{background:#061c31;border:1px solid #50cce644;padding:15px;border-radius:16px}.stat strong{display:block;font-size:25px;color:var(--cyan)}
+#cutscene{position:fixed;inset:0;z-index:10;display:none;align-items:center;justify-content:center;text-align:center;background:linear-gradient(#062b48dd,#00101ef5);overflow:hidden}
+#cutscene.active{display:flex;animation:sceneIn .5s ease}
+@keyframes sceneIn{from{opacity:0}to{opacity:1}}
+#cutscene .sceneText{z-index:2;padding:25px;animation:drop 3s ease-in forwards}
+@keyframes drop{0%{transform:translateY(-8vh) scale(1)}65%{transform:translateY(10vh) scale(1.03)}100%{transform:translateY(28vh) scale(.92);opacity:.65}}
+#cutscene .big{font-size:clamp(42px,9vw,90px);font-weight:1000}
+#cutscene .waterline{position:absolute;inset:-30%;background:repeating-linear-gradient(175deg,transparent 0 45px,#73eaff12 47px 50px);animation:water 2s linear infinite}
+@keyframes water{to{transform:translateY(100px)}}
+#cutscene .fish{position:absolute;font-size:40px;animation:swim 6s linear infinite}
+@keyframes swim{from{transform:translateX(110vw)}to{transform:translateX(-120vw)}}
+.small{font-size:13px;color:#9ebdce}.world{display:inline-block;border:1px solid #55d9e866;padding:7px 12px;border-radius:99px;color:#8ff5ef;margin:4px}
+@media(max-width:560px){header{align-items:flex-start}.answerRow{flex-direction:column}.answerRow button{width:100%}}
+</style></head>
+<body><div id="ocean"></div>
+<header><div class="logo">🐠 KRILLION AI</div><div class="pill" id="coins">🪙 0 pearls</div></header>
+<main>
+<section id="home" class="panel center">
+<div class="eyebrow">THE DEEP SEA KNOWLEDGE QUEST</div><h1>DIVE INTO<br><span style="color:var(--cyan)">KNOWLEDGE.</span></h1>
+<p>Answer questions, explore the ocean, collect pearls, and unlock mysterious underwater worlds. Krillion checks what you mean — not just perfect spelling.</p>
+<div class="grid"><div class="stat"><strong>🧠</strong>Smart answer checker</div><div class="stat"><strong>🌊</strong>Animated dives</div><div class="stat"><strong>🏆</strong>Unlockable worlds</div></div>
+<div><span class="world">🌴 Coral Coast</span><span class="world">🪸 Reef City</span><span class="world">🌑 Midnight Trench</span></div><br>
+<button class="primary" onclick="startGame()">START DIVE →</button>
+<p class="small">No account needed. Your progress stays in this browser.</p>
+</section>
+<section id="game" class="panel">
+<div class="topline"><span class="pill" id="level">🌴 Coral Coast · Level 1</span><span class="pill" id="score">⭐ 0 points</span></div>
+<div class="progress"><span id="bar"></span></div>
+<div class="eyebrow" id="counter">QUESTION 1 OF 10</div>
+<div class="question" id="question"></div>
+<div class="answerRow"><input id="answer" autocomplete="off" placeholder="Type your answer..." aria-label="Your answer"><button class="primary" id="submit" onclick="checkAnswer()">SUBMIT ↗</button></div>
+<div class="feedback" id="feedback" aria-live="polite"></div>
+<div class="topline"><span class="small">💡 Spelling doesn't have to be perfect.</span><button class="secondary" onclick="showHint()">HINT</button></div>
+</section>
+<section id="end" class="panel center" style="display:none"><div class="eyebrow">DIVE COMPLETE</div><h2 id="endTitle">Amazing work!</h2><p id="endText"></p><div class="grid"><div class="stat"><strong id="finalScore">0</strong>Points</div><div class="stat"><strong id="finalPearls">0</strong>Pearls earned</div></div><button class="primary" onclick="startGame()">DIVE AGAIN</button> <button class="secondary" onclick="home()">HOME</button></section>
+</main>
+<div id="cutscene"><div class="waterline"></div><div class="fish" style="top:18%">🐟 🐠</div><div class="fish" style="top:72%;animation-delay:-3s">🐡 🐟</div><div class="sceneText"><div class="big" id="sceneTitle">CORRECT!</div><h2 id="sceneSub">You found a pearl!</h2></div></div>
+<script>
+const questions=[
+{q:"What is the name of the planet we live on?",a:["earth"],hint:"It is the third planet from the Sun."},
+{q:"What gas do plants take in from the air?",a:["carbon dioxide","co2"],hint:"It has one carbon atom and two oxygen atoms."},
+{q:"What is the center of an atom called?",a:["nucleus"],hint:"It contains protons and neutrons."},
+{q:"What is the process plants use to make food from sunlight?",a:["photosynthesis"],hint:"It starts with photo-."},
+{q:"What is H2O commonly called?",a:["water"],hint:"You drink it every day."},
+{q:"Which force pulls objects toward Earth?",a:["gravity"],hint:"It keeps your feet on the ground."},
+{q:"What is the largest ocean on Earth?",a:["pacific ocean","pacific"],hint:"It is between Asia and the Americas."},
+{q:"What is the smallest unit of an element?",a:["atom"],hint:"It has protons, neutrons, and electrons."},
+{q:"Which star is closest to Earth?",a:["sun","the sun"],hint:"It lights up our daytime sky."},
+{q:"What part of a cell contains most of its DNA?",a:["nucleus"],hint:"It is also the center of an atom."}
+];
+let index=0,points=0,pearls=Number(localStorage.krillionPearls||0),answered=false,world=0;
+const $=id=>document.getElementById(id);
+function norm(s){return s.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/[^a-z0-9 ]/g," ").replace(/\b(the|a|an|is|are)\b/g," ").replace(/\s+/g," ").trim()}
+function distance(a,b){let d=Array.from({length:b.length+1},(_,i)=>[i]);for(let i=0;i<=a.length;i++)d[0][i]=i;for(let j=1;j<=b.length;j++)for(let i=1;i<=a.length;i++)d[j][i]=Math.min(d[j-1][i]+1,d[j][i-1]+1,d[j-1][i-1]+(a[i-1]===b[j-1]?0:1));return d[b.length][a.length]}
+function matches(input,answers){let x=norm(input);if(!x)return false;return answers.some(raw=>{let a=norm(raw);if(x===a||x.includes(a)||a.includes(x))return true;let max=Math.max(1,Math.floor(a.length*.22));return x.length>=3&&distance(x,a)<=max})}
+function startGame(){index=0;points=0;answered=false;$("home").style.display="none";$("end").style.display="none";$("game").style.display="block";loadQuestion()}
+function home(){$("end").style.display="none";$("game").style.display="none";$("home").style.display="block"}
+function loadQuestion(){answered=false;let q=questions[index];$("question").textContent=q.q;$("answer").value="";$("feedback").textContent="";$("counter").textContent="QUESTION "+(index+1)+" OF "+questions.length;$("bar").style.width=(index/questions.length*100)+"%";$("score").textContent="⭐ "+points+" points";$("level").textContent=(index<4?"🌴 Coral Coast":index<7?"🪸 Reef City":"🌑 Midnight Trench")+" · Level "+(Math.floor(index/3)+1);$("answer").focus()}
+function checkAnswer(){if(answered)return;let value=$("answer").value;if(!value.trim()){$("feedback").textContent="Type an answer first!";return}if(matches(value,questions[index].a)){answered=true;points+=100;pearls+=5;localStorage.krillionPearls=pearls;$("coins").textContent="🪙 "+pearls+" pearls";$("feedback").className="feedback good";$("feedback").textContent="✓ That's right! +100 points and 5 pearls.";scene(true)}else{$("feedback").className="feedback bad";$("feedback").textContent="Not quite — try another answer. Krillion is checking your wording!";}}
+function showHint(){$("feedback").textContent="💡 "+questions[index].hint}
+function scene(correct){$("sceneTitle").textContent=correct?"CORRECT!":"DIVE DEEPER";$("sceneSub").textContent=correct?"You found 5 pearls!":"The ocean pulls you down... try again!";$("cutscene").classList.add("active");$("ocean").style.transform="translateY(18px) scale(1.04)";setTimeout(()=>{$("cutscene").classList.remove("active");$("ocean").style.transform="";if(correct){index++;if(index>=questions.length)finish();else loadQuestion()}},correct?1900:2100)}
+function finish(){$("game").style.display="none";$("end").style.display="block";$("bar").style.width="100%";$("finalScore").textContent=points;$("finalPearls").textContent=questions.length*5;$("endTitle").textContent=points>=800?"OCEAN LEGEND!":points>=500?"GREAT DIVE!":"DIVE COMPLETE!";$("endText").textContent="You completed the Coral Coast expedition. More worlds are waiting below!";$("coins").textContent="🪙 "+pearls+" pearls"}
+$("answer").addEventListener("keydown",e=>{if(e.key==="Enter")checkAnswer()});
+$("coins").textContent="🪙 "+pearls+" pearls";
+setInterval(()=>{let b=document.createElement("i");b.className="bubble";let s=5+Math.random()*17;b.style.width=s+"px";b.style.height=s+"px";b.style.left=Math.random()*100+"vw";b.style.animationDuration=(5+Math.random()*5)+"s";document.body.appendChild(b);setTimeout(()=>b.remove(),11000)},700);
+</script></body></html>
